@@ -3,11 +3,12 @@ import aiohttp
 from typing import Any
 
 
-
 API_URL = "https://jsonplaceholder.typicode.com/posts/{post_id}"
 
 
-async def fetch_post(session: aiohttp.ClientSession, post_id: int, semaphore: asyncio.Semaphore):
+async def fetch_post(
+    session: aiohttp.ClientSession, post_id: int, semaphore: asyncio.Semaphore
+):
     url = API_URL.format(post_id=post_id)
 
     async with semaphore:
@@ -27,4 +28,3 @@ async def fetch_all_posts() -> list[dict[str, Any]]:
         results = await asyncio.gather(*tasks, return_exceptions=True)
 
     return None if Exception in results else results
-

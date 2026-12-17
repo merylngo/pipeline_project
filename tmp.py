@@ -1,29 +1,41 @@
-import asyncio
-import time
+from multiprocessing import Queue, Process
+from queue import Empty
+from time import sleep
 
 
-async def foo(ls=[]):
-    print("foo started", ls)
-    await asyncio.sleep(0)
+def worker(a: int, q: Queue):
+    cnt = 0
+    while cnt < 3:
+        sleep(0.2)  ## имитируем сложное вычисление
+        cnt += 1
+        q.put(cnt)
 
-    ls.append(33)
-
-    if len(ls) == 3:
-        raise Exception("hello")
-
-    print("foo finished", ls)
+    print("w1 ended")
 
 
-async def main():
-    tasks = [asyncio.create_task(foo()) for _ in range(5)]
-    await asyncio.sleep(0)
-    print("main finished")
-
-    start_time = time.perf_counter()
-    results = await asyncio.gather(*tasks)
-    print(f"time elapsed for tasks: {time.perf_counter() - start_time:.2f}")
-    print(results)
+def worker2(a: int, q: Queue):
+    cnt = 0
+    while cnt < 3:
+        sleep(0.2)  ## имитируем сложное вычисление
+        cnt += 1
+    print("!!!", q.get(timeout=1))
+    q.put(12345)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    q = Queue()
+
+    p = Process(target=worker, args=(2, q))
+    p.start()
+
+    p1 = Process(target=worker2, args=(2, q))
+    p1.start()
+
+    try:
+        for _ in range(10):
+            print(q.get(timeout=1))
+    except Empty as err:
+        print("Empty q", err)
+
+    p.join()
+    p1.join()

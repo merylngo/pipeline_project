@@ -6,7 +6,7 @@ import time
 
 async def run_pipeline():
     start_time = time.perf_counter()
-    
+
     all_posts = await fetcher.fetch_all_posts()
     analyzed_posts = analyzer.analyze_all_posts(all_posts)
 
