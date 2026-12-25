@@ -1,41 +1,37 @@
-from multiprocessing import Queue, Process
-from queue import Empty
+import threading
+import queue
+from itertools import count  # для генерации целых чисел
 from time import sleep
 
-
-def worker(a: int, q: Queue):
-    cnt = 0
-    while cnt < 3:
-        sleep(0.2)  ## имитируем сложное вычисление
-        cnt += 1
-        q.put(cnt)
-
-    print("w1 ended")
+my_queue = queue.Queue()
+count = count()
 
 
-def worker2(a: int, q: Queue):
-    cnt = 0
-    while cnt < 3:
-        sleep(0.2)  ## имитируем сложное вычисление
-        cnt += 1
-    print("!!!", q.get(timeout=1))
-    q.put(12345)
+
+def producer(t: int | float):
+    while True:
+        i = next(count)
+        my_queue.put(i)
+        print(f"{threading.current_thread().name}\tput\t->\tQueue size = {my_queue.qsize()}")
+        sleep(t)
 
 
-if __name__ == "__main__":
-    q = Queue()
+def consumer(t: int | float):
+    while True:
+        n = my_queue.get()
+        print(f"{threading.current_thread().name}\t<-\tget\t{n}")
+        sleep(t)
 
-    p = Process(target=worker, args=(2, q))
-    p.start()
 
-    p1 = Process(target=worker2, args=(2, q))
-    p1.start()
 
-    try:
-        for _ in range(10):
-            print(q.get(timeout=1))
-    except Empty as err:
-        print("Empty q", err)
-
-    p.join()
-    p1.join()
+thread_0 = threading.Thread(target=producer, args=(1,), name="producer_0", daemon=True)
+thread_1 = threading.Thread(target=producer, args=(1,), name="producer_1", daemon=True)
+thread_2 = threading.Thread(target=consumer, args=(0.1, ), name="consumer_1", daemon=True)
+thread_3 = threading.Thread(target=consumer, args=(0.1, ), name="consumer_2", daemon=True)
+thread_4 = threading.Thread(target=consumer, args=(0.1, ), name="consumer_3", daemon=True)
+thread_0.start()
+thread_1.start()
+thread_2.start()
+thread_3.start()
+thread_4.start()
+sleep(30)    
