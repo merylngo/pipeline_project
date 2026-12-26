@@ -4,7 +4,12 @@ from queue import Queue, Empty
 from threading import Thread, Lock, Event
 
 
-def print_progress_bar(counter, total, counter_lock, event):
+def print_progress_bar(
+    counter: dict[str, int],
+    total: int,
+    counter_lock: Lock,
+    event: Event,
+) -> None:
     while not event.wait(2):
         with counter_lock:
             saved = counter["saved"]
@@ -25,7 +30,12 @@ def save_post(post_data: dict[str, Any], lock: Lock) -> None:
             )
 
 
-def worker(queue, lock, counter, counter_lock):
+def worker(
+    queue: Queue[dict[str, Any]],
+    lock: Lock,
+    counter: dict[str, int],
+    counter_lock: Lock,
+) -> None:
     while True:
         try:
             post = queue.get_nowait()
@@ -38,24 +48,26 @@ def worker(queue, lock, counter, counter_lock):
             counter["saved"] += 1
 
 
-def save_all_posts(posts: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    queue = Queue()
+def save_all_posts(posts: list[dict[str, Any]]) -> int:
+    queue: Queue[dict[str, Any]] = Queue()
     lock = Lock()
     event = Event()
-    counter = {"saved": 0}
+    counter: dict[str, int] = {"saved": 0}
     counter_lock = Lock()
 
     for post in posts:
         queue.put(post)
 
-    threads_ls = []
+    threads_ls: list[Thread] = []
+
     for _ in range(5):
         threads_ls.append(
             Thread(target=worker, args=(queue, lock, counter, counter_lock))
         )
 
     monitor = Thread(
-        target=print_progress_bar, args=(counter, len(posts), counter_lock, event)
+        target=print_progress_bar,
+        args=(counter, len(posts), counter_lock, event),
     )
     monitor.start()
 

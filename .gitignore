@@ -9,5 +9,4 @@ __pycache__/
 # Generated files
 results.log
 
-# tmp.py
-tmp.py
+.ruff_cache/

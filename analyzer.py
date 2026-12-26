@@ -15,7 +15,7 @@ def get_hash(post: dict[str, Any]):
     return text_hash
 
 
-def analyze_post(post):
+def analyze_post(post: dict[str, Any]):
     post["complexity_score"] = get_text_complexity(post)
     post["text_hash"] = get_hash(post)
 
